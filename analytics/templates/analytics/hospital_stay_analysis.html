@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Stay Analysis | Diabetes Hospital Analytics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        header {
+            background: linear-gradient(135deg, #102e50, #1e527e);
+            color: white;
+            padding: 35px 7%;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        header p {
+            color: #d8e5f5;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .section-title {
+            margin: 30px 0 18px;
+            color: #173b67;
+            font-size: 23px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+            border-left: 5px solid #2878bd;
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .number {
+            font-size: 27px;
+            font-weight: bold;
+            color: #173b67;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-card p {
+            margin-top: 9px;
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .chart-card, .explanation {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-card h3, .explanation h3 {
+            color: #173b67;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            max-width: 850px;
+            display: block;
+            margin: auto;
+        }
+
+        .explanation {
+            line-height: 1.8;
+            margin-top: 30px;
+        }
+
+        .explanation p {
+            margin-bottom: 12px;
+            color: #596b7e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 92%;
+            }
+
+            header {
+                padding: 28px 5%;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+
+            .number {
+                font-size: 23px;
+            }
+
+            .chart-card, .explanation {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Common Navigation Bar -->
+    {% include 'analytics/navbar.html' %}
+
+    <!-- Page Header -->
+    <header>
+        <h1>Hospital Stay Analysis</h1>
+        <p>
+            Exploring hospital stay duration, patient age groups,
+            readmission patterns and medication usage.
+        </p>
+    </header>
+
+    <main class="container">
+
+        <!-- Hospital Stay Overview -->
+        <h2 class="section-title">Hospital Stay Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Hospital Encounters</h3>
+                <div class="number">{{ total_encounters }}</div>
+                <p>Records analyzed</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Hospital Stay</h3>
+                <div class="number">{{ average_stay }} days</div>
+                <p>Mean length of stay</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Median Hospital Stay</h3>
+                <div class="number">{{ median_stay }} days</div>
+                <p>Middle value of hospital stay</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Longest Hospital Stay</h3>
+                <div class="number">{{ longest_stay }} days</div>
+                <p>Maximum recorded stay</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Standard Deviation</h3>
+                <div class="number">{{ stay_std }}</div>
+                <p>Variation in hospital stay (days)</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Short Hospital Stays</h3>
+                <div class="number">{{ short_stays }}</div>
+                <p>{{ short_stay_percentage }}% of encounters stayed 1–3 days</p>
+            </div>
+
+        </div>
+
+        <!-- Hospital Stay Visualizations -->
+        <h2 class="section-title">Hospital Stay Visualizations</h2>
+
+        <div class="chart-card">
+            <h3>Hospital Stay Duration Distribution</h3>
+
+            <img
+                src="data:image/png;base64,{{ stay_distribution_chart }}"
+                alt="Hospital stay duration distribution chart"
+            >
+        </div>
+
+        <div class="chart-card">
+            <h3>Average Hospital Stay by Age Group</h3>
+
+            <img
+                src="data:image/png;base64,{{ age_stay_chart }}"
+                alt="Average hospital stay by age group chart"
+            >
+        </div>
+
+        <div class="chart-card">
+            <h3>Average Hospital Stay by Readmission Status</h3>
+
+            <img
+                src="data:image/png;base64,{{ readmission_stay_chart }}"
+                alt="Average hospital stay by readmission status chart"
+            >
+        </div>
+
+        <div class="chart-card">
+            <h3>Average Medication Count by Stay Duration</h3>
+
+            <img
+                src="data:image/png;base64,{{ medication_stay_chart }}"
+                alt="Average medication count by hospital stay duration chart"
+            >
+        </div>
+
+        <!-- Analysis Explanation -->
+        <div class="explanation">
+
+            <h3>About This Analysis</h3>
+
+            <p>
+                This page examines the duration of hospital stays using
+                the Diabetes 130-US Hospitals dataset.
+            </p>
+
+            <p>
+                NumPy is used to calculate the average, median, standard
+                deviation, maximum stay, and number of short stays.
+            </p>
+
+            <p>
+                Pandas is used to group hospital encounters by stay duration,
+                age group, and readmission status. It also calculates the
+                average number of medications for each stay-duration group.
+            </p>
+
+            <p>
+                Matplotlib creates four charts to visualize hospital stay
+                distribution and the relationships between length of stay,
+                age, readmission status, and medication usage.
+            </p>
+
+            <p>
+                These are descriptive patterns in hospital encounter records.
+                They do not establish that a longer stay causes readmission
+                or greater medication usage.
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        Diabetes Hospital Analytics System | FDS Case Study
+    </footer>
+
+</body>
+</html>

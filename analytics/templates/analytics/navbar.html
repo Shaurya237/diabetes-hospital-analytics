@@ -1,0 +1,73 @@
+
+<style>
+    .main-nav {
+        background: #102e50;
+        padding: 0 7%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .nav-brand {
+        color: white;
+        font-size: 17px;
+        font-weight: bold;
+        text-decoration: none;
+        padding: 17px 0;
+    }
+
+    .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+    }
+
+    .nav-links a {
+        color: #e2eaf4;
+        text-decoration: none;
+        padding: 17px 12px;
+        display: inline-block;
+        font-size: 14px;
+        transition: background 0.2s;
+    }
+
+    .nav-links a:hover {
+        background: #28527d;
+        color: white;
+    }
+
+    @media (max-width: 700px) {
+        .main-nav {
+            padding: 10px 5%;
+        }
+
+        .nav-links {
+            width: 100%;
+        }
+
+        .nav-links a {
+            padding: 10px 8px;
+            font-size: 13px;
+        }
+    }
+</style>
+
+<nav class="main-nav">
+    <a href="{% url 'home' %}" class="nav-brand">
+        Diabetes Analytics
+    </a>
+
+    <div class="nav-links">
+        <a href="{% url 'home' %}">Dashboard</a>
+        <a href="{% url 'numpy_analysis' %}">NumPy</a>
+        <a href="{% url 'python_development' %}">Python Development</a>
+        <a href="{% url 'pandas_analysis' %}">Pandas</a>
+        <a href="{% url 'patient_explorer' %}">Patients</a>
+        <a href="{% url 'readmission_analysis' %}">Readmission</a>
+        <a href="{% url 'treatment_analysis' %}">Treatment</a>
+        <a href="{% url 'hospital_stay_analysis' %}">Hospital Stay</a>
+        <a href="{% url 'visualization_gallery' %}">Visualizations</a>
+    </div>
+</nav>

@@ -1,0 +1,423 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Diabetes Hospital Analytics | Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, #102e50, #1e527e);
+            color: white;
+            padding: 55px 8%;
+        }
+
+        .hero h1 {
+            font-size: 34px;
+            margin-bottom: 14px;
+        }
+
+        .hero p {
+            font-size: 16px;
+            line-height: 1.7;
+            color: #dce8f5;
+            max-width: 750px;
+        }
+
+        .container {
+            width: 84%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #173b60;
+            margin-bottom: 22px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 22px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            border-top: 4px solid #2878b5;
+        }
+
+        .stat-card h3 {
+            font-size: 14px;
+            color: #68788a;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .stat-card .number {
+            font-size: 29px;
+            font-weight: bold;
+            color: #173b60;
+        }
+
+        .stat-card p {
+            margin-top: 9px;
+            font-size: 12px;
+            color: #8492a3;
+        }
+
+        .explore-section {
+            margin-top: 45px;
+        }
+
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .explore-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #263445;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+            border: 1px solid #e5edf5;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: block;
+        }
+
+        .explore-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.10);
+        }
+
+        .explore-icon {
+            width: 48px;
+            height: 48px;
+            background: #eaf2fb;
+            color: #1762a5;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            margin-bottom: 17px;
+        }
+
+        .explore-card h3 {
+            color: #173b60;
+            font-size: 18px;
+            margin-bottom: 9px;
+        }
+
+        .explore-card p {
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .explore-link {
+            display: inline-block;
+            margin-top: 17px;
+            color: #1762a5;
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .about-section {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-top: 40px;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+        }
+
+        .about-section h2 {
+            color: #173b60;
+            margin-bottom: 15px;
+            font-size: 22px;
+        }
+
+        .about-section p {
+            color: #596b7e;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+
+        .about-section ul {
+            margin: 15px 0 0 22px;
+            color: #596b7e;
+            line-height: 1.9;
+        }
+
+        .footer {
+            background: #102e50;
+            color: #dce8f5;
+            text-align: center;
+            padding: 22px;
+            margin-top: 50px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1000px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .explore-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 600px) {
+            .hero {
+                padding: 35px 6%;
+            }
+
+            .hero h1 {
+                font-size: 26px;
+            }
+
+            .container {
+                width: 90%;
+            }
+
+            .stats-grid,
+            .explore-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stat-card .number {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'analytics/navbar.html' %}
+
+    <section class="hero">
+        <h1>Diabetes Hospital Analytics System</h1>
+
+        <p>
+            An interactive data analytics platform that explores hospital
+            encounters, patient readmission patterns, diabetes treatment
+            trends and hospital stay durations using Python, NumPy,
+            Pandas, Django and data visualization.
+        </p>
+    </section>
+
+    <main class="container">
+
+        <h2 class="section-title">Hospital Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Hospital Encounters</h3>
+                <div class="number">{{ total_encounters }}</div>
+                <p>Total records in the dataset</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Readmitted Within 30 Days</h3>
+                <div class="number">{{ readmitted_within_30 }}</div>
+                <p>Patients readmitted within 30 days</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Readmitted After 30 Days</h3>
+                <div class="number">{{ readmitted_after_30 }}</div>
+                <p>Patients readmitted after 30 days</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Not Readmitted</h3>
+                <div class="number">{{ not_readmitted }}</div>
+                <p>Encounters without recorded readmission</p>
+            </div>
+
+        </div>
+
+        <section class="explore-section">
+
+            <h2 class="section-title">Explore Analytics</h2>
+
+            <div class="explore-grid">
+
+                <a href="{% url 'patient_explorer' %}" class="explore-card">
+                    <div class="explore-icon">👥</div>
+                    <h3>Patient Explorer</h3>
+                    <p>
+                        Search patient records, filter encounters and
+                        explore individual patient information.
+                    </p>
+                    <span class="explore-link">Explore Patients →</span>
+                </a>
+
+                <a href="{% url 'numpy_analysis' %}" class="explore-card">
+                    <div class="explore-icon">🔢</div>
+                    <h3>NumPy Analysis</h3>
+                    <p>
+                        Explore array creation, array attributes,
+                        mathematical operations and statistical calculations.
+                    </p>
+                    <span class="explore-link">Explore NumPy →</span>
+                </a>
+
+                <a href="{% url 'python_development' %}" class="explore-card">
+                    <div class="explore-icon">🐍</div>
+                    <h3>Python Development</h3>
+                    <p>
+                        Explore JSON handling, exception handling
+                        and SQLite database operations.
+                    </p>
+                    <span class="explore-link">Explore Python →</span>
+                </a>
+
+                <a href="{% url 'pandas_analysis' %}" class="explore-card">
+                    <div class="explore-icon">🐼</div>
+                    <h3>Pandas Analysis</h3>
+                    <p>
+                        Explore DataFrames, data inspection, indexing,
+                        filtering, grouping, pivot tables and missing data.
+                    </p>
+                    <span class="explore-link">Explore Pandas →</span>
+                </a>
+
+                <a href="{% url 'visualization_gallery' %}" class="explore-card">
+                    <div class="explore-icon">📈</div>
+                    <h3>Visualization Gallery</h3>
+                    <p>
+                        Explore pie charts, heatmaps, histograms,
+                        scatterplots and boxplots using hospital data.
+                    </p>
+                    <span class="explore-link">Explore Visualizations →</span>
+                </a>
+
+                <a href="{% url 'readmission_analysis' %}" class="explore-card">
+                    <div class="explore-icon">📊</div>
+                    <h3>Readmission Analysis</h3>
+                    <p>
+                        Understand readmission patterns, percentages
+                        and differences across patient age groups.
+                    </p>
+                    <span class="explore-link">View Analysis →</span>
+                </a>
+
+                <a href="{% url 'treatment_analysis' %}" class="explore-card">
+                    <div class="explore-icon">💊</div>
+                    <h3>Treatment Analysis</h3>
+                    <p>
+                        Explore insulin usage, medication patterns
+                        and diabetes treatment changes.
+                    </p>
+                    <span class="explore-link">View Treatments →</span>
+                </a>
+
+                <a href="{% url 'hospital_stay_analysis' %}" class="explore-card">
+                    <div class="explore-icon">🏥</div>
+                    <h3>Hospital Stay Analysis</h3>
+                    <p>
+                        Analyze hospital stay duration, age groups,
+                        medication usage and readmission status.
+                    </p>
+                    <span class="explore-link">View Hospital Stay →</span>
+                </a>
+
+                <a href="{% url 'home' %}" class="explore-card">
+                    <div class="explore-icon">🏠</div>
+                    <h3>Hospital Overview</h3>
+                    <p>
+                        Return to the main dashboard and review
+                        the overall hospital encounter statistics.
+                    </p>
+                    <span class="explore-link">View Dashboard →</span>
+                </a>
+
+            </div>
+
+        </section>
+
+        <section class="about-section">
+
+            <h2>About This Project</h2>
+
+            <p>
+                The Diabetes Hospital Analytics System is a data-driven
+                case study based on hospital encounter records from the
+                Diabetes 130-US Hospitals dataset (1999–2008).
+                The application analyzes patient information to understand
+                readmission patterns, treatment methods and hospital
+                resource utilization.
+            </p>
+
+            <br>
+
+            <p>
+                This project demonstrates the practical application of
+                five Fundamentals of Data Science units:
+            </p>
+
+            <ul>
+                <li>
+                    <strong>Unit I – NumPy:</strong>
+                    Numerical operations, arrays and statistical calculations.
+                </li>
+
+                <li>
+                    <strong>Unit II – Python Development:</strong>
+                    JSON handling, exception handling and SQLite database operations.
+                </li>
+
+                <li>
+                    <strong>Unit III – Django:</strong>
+                    Development of the interactive web application.
+                </li>
+
+                <li>
+                    <strong>Unit IV – Pandas:</strong>
+                    DataFrame creation, inspection, indexing, filtering,
+                    grouping, aggregation and data handling.
+                </li>
+
+                <li>
+                    <strong>Unit V – Data Visualization:</strong>
+                    Pie charts, heatmaps, histograms, scatterplots and boxplots.
+                </li>
+            </ul>
+
+        </section>
+
+    </main>
+
+    <footer class="footer">
+        <p>
+            Diabetes Hospital Analytics System |
+            Fundamentals of Data Science Project
+        </p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,375 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Patient Data Explorer | Diabetes Analytics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #243247;
+        }
+
+        header {
+            background: linear-gradient(135deg, #102e50, #1e527e);
+            color: white;
+            padding: 35px 7%;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        header p {
+            color: #d6e5f2;
+            line-height: 1.6;
+        }
+
+        main {
+            width: 86%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .panel h2 {
+            color: #173b60;
+            margin-bottom: 8px;
+            font-size: 21px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccd5df;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        button {
+            background: #1769aa;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background: #123b5d;
+        }
+
+        .reset {
+            display: inline-block;
+            margin-left: 10px;
+            color: #1769aa;
+            text-decoration: none;
+        }
+
+        .reset:hover {
+            text-decoration: underline;
+        }
+
+        .result-count {
+            margin: 12px 0 18px;
+            color: #65758b;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 750px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e5eaf0;
+        }
+
+        th {
+            background: #edf3f8;
+            color: #123b5d;
+        }
+
+        tr:hover {
+            background: #f7faff;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .pagination a {
+            background: #1769aa;
+            color: white;
+            padding: 10px 15px;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+
+        .pagination a:hover {
+            background: #123b5d;
+        }
+
+        .pagination span {
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 25px;
+            text-align: center;
+            color: #65758b;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #65758b;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                width: 92%;
+            }
+
+            header {
+                padding: 28px 5%;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+
+            .panel {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Common Navigation Bar -->
+    {% include 'analytics/navbar.html' %}
+
+    <!-- Page Header -->
+    <header>
+        <h1>Patient Data Explorer</h1>
+        <p>
+            Search, filter and explore diabetes hospital encounter records.
+        </p>
+    </header>
+
+    <main>
+
+        <!-- Search and Filter Section -->
+        <div class="panel">
+
+            <h2>Search and Filter Records</h2>
+
+            <form method="GET">
+
+                <div class="filters">
+
+                    <div>
+                        <label for="search">Patient ID / Encounter ID</label>
+
+                        <input
+                            type="text"
+                            id="search"
+                            name="search"
+                            placeholder="Enter an ID"
+                            value="{{ search }}"
+                        >
+                    </div>
+
+                    <div>
+                        <label for="readmitted">Readmission Status</label>
+
+                        <select id="readmitted" name="readmitted">
+
+                            <option value="">All statuses</option>
+
+                            <option value="NO"
+                                {% if readmitted == "NO" %}selected{% endif %}>
+                                Not Readmitted
+                            </option>
+
+                            <option value="<30"
+                                {% if readmitted == "<30" %}selected{% endif %}>
+                                Within 30 Days
+                            </option>
+
+                            <option value=">30"
+                                {% if readmitted == ">30" %}selected{% endif %}>
+                                After 30 Days
+                            </option>
+
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="age">Age Group</label>
+
+                        <select id="age" name="age">
+
+                            <option value="">All age groups</option>
+
+                            {% for group in age_groups %}
+                                <option value="{{ group }}"
+                                    {% if selected_age == group %}selected{% endif %}>
+                                    {{ group }}
+                                </option>
+                            {% endfor %}
+
+                        </select>
+                    </div>
+
+                </div>
+
+                <br>
+
+                <button type="submit">Apply Filters</button>
+
+                <a class="reset" href="{% url 'patient_explorer' %}">
+                    Reset Filters
+                </a>
+
+            </form>
+
+        </div>
+
+        <!-- Patient Records Table -->
+        <div class="panel">
+
+            <h2>Patient Encounter Records</h2>
+
+            <p class="result-count">
+                Total matching encounters: {{ total_results }}
+            </p>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Encounter ID</th>
+                            <th>Patient ID</th>
+                            <th>Age Group</th>
+                            <th>Hospital Stay (Days)</th>
+                            <th>Medications</th>
+                            <th>Readmission</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for record in page_obj %}
+
+                            <tr>
+                                <td>{{ record.encounter_id }}</td>
+                                <td>{{ record.patient_nbr }}</td>
+                                <td>{{ record.age }}</td>
+                                <td>{{ record.time_in_hospital }}</td>
+                                <td>{{ record.num_medications }}</td>
+                                <td class="status">{{ record.readmitted }}</td>
+                            </tr>
+
+                        {% empty %}
+
+                            <tr>
+                                <td colspan="6" class="empty">
+                                    No matching records found.
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination">
+
+                {% if page_obj.has_previous %}
+                    <a href="?search={{ search|urlencode }}&readmitted={{ readmitted|urlencode }}&age={{ selected_age|urlencode }}&page={{ page_obj.previous_page_number }}">
+                        Previous
+                    </a>
+                {% endif %}
+
+                <span>
+                    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                    <a href="?search={{ search|urlencode }}&readmitted={{ readmitted|urlencode }}&age={{ selected_age|urlencode }}&page={{ page_obj.next_page_number }}">
+                        Next
+                    </a>
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        Diabetes Hospital Analytics System | Patient Data Explorer
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Visualization Gallery | Diabetes Analytics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #243447;
+        }
+
+        header {
+            background: #102e50;
+            color: white;
+            padding: 35px 7%;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #d8e5f2;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1200px;
+            margin: 30px auto;
+        }
+
+        .intro {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .intro h2 {
+            margin-bottom: 10px;
+            color: #173e65;
+        }
+
+        .intro p {
+            line-height: 1.6;
+            color: #526477;
+            margin-bottom: 8px;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 22px;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .chart-card h3 {
+            color: #173e65;
+            margin-bottom: 10px;
+        }
+
+        .chart-card p {
+            color: #667789;
+            line-height: 1.5;
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .summary {
+            background: #e4eef8;
+            padding: 18px;
+            border-radius: 8px;
+            margin-top: 25px;
+            line-height: 1.7;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+        }
+
+        @media (max-width: 750px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 92%;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "analytics/navbar.html" %}
+
+    <header>
+        <h1>Data Visualization Gallery</h1>
+        <p>
+            Unit V - Fundamentals of Data Science
+            <br>
+            Visual analysis of diabetes hospital encounters
+        </p>
+    </header>
+
+    <main class="container">
+
+        <section class="intro">
+            <h2>Visualization Overview</h2>
+            <p>
+                This page demonstrates five visualization techniques
+                using the Diabetes 130-US Hospitals dataset.
+            </p>
+            <p>
+                <strong>Total encounters analyzed:</strong>
+                {{ total_encounters }}
+            </p>
+        </section>
+
+        <section class="chart-grid">
+
+            <div class="chart-card">
+                <h3>1. Pie Chart</h3>
+                <p>Percentage distribution of hospital readmission status.</p>
+                <img src="data:image/png;base64,{{ pie_chart }}"
+                     alt="Readmission pie chart">
+            </div>
+
+            <div class="chart-card">
+                <h3>2. Heatmap</h3>
+                <p>Correlation between numerical hospital variables.</p>
+                <img src="data:image/png;base64,{{ heatmap_chart }}"
+                     alt="Hospital data heatmap">
+            </div>
+
+            <div class="chart-card">
+                <h3>3. Histogram</h3>
+                <p>Frequency distribution of hospital stay duration.</p>
+                <img src="data:image/png;base64,{{ histogram_chart }}"
+                     alt="Hospital stay histogram">
+            </div>
+
+            <div class="chart-card">
+                <h3>4. Scatterplot</h3>
+                <p>Relationship between hospital stay and medication count.</p>
+                <img src="data:image/png;base64,{{ scatter_chart }}"
+                     alt="Hospital stay scatterplot">
+            </div>
+
+            <div class="chart-card full-width">
+                <h3>5. Boxplot</h3>
+                <p>Comparison of hospital stay distributions by readmission status.</p>
+                <img src="data:image/png;base64,{{ boxplot_chart }}"
+                     alt="Hospital stay boxplot">
+            </div>
+
+        </section>
+
+        <section class="summary">
+            <h3>What These Graphs Help Us Understand</h3>
+            <p>
+                Pie charts show proportions, heatmaps show correlations,
+                histograms show frequency distributions, scatterplots
+                show relationships, and boxplots compare distributions
+                and their spread.
+            </p>
+        </section>
+
+    </main>
+
+    <footer>
+        Diabetes Hospital Analytics System | FDS Project
+    </footer>
+
+</body>
+</html>

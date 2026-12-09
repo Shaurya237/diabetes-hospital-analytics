@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Development | Diabetes Analytics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #243247;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .header {
+            background: #173e68;
+            color: white;
+            padding: 35px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            margin-bottom: 12px;
+        }
+
+        .header p {
+            color: #dce9f7;
+            line-height: 1.6;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            color: #173e68;
+            margin-bottom: 12px;
+        }
+
+        .description {
+            color: #66758a;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: #eef4fb;
+            padding: 20px;
+            border-radius: 9px;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #5c6f84;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 22px;
+            font-weight: bold;
+            color: #173e68;
+            overflow-wrap: anywhere;
+        }
+
+        .status {
+            background: #e8f5ec;
+            color: #216b3a;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin: 12px 0;
+            font-weight: bold;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #a12b2b;
+            padding: 12px;
+            border-radius: 6px;
+            margin: 12px 0;
+        }
+
+        .code-box {
+            background: #172638;
+            color: #dce8f5;
+            padding: 16px;
+            border-radius: 7px;
+            margin: 12px 0;
+            overflow-x: auto;
+            line-height: 1.7;
+            font-family: monospace;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            padding: 13px;
+            border-bottom: 1px solid #e2e8f0;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #173e68;
+            color: white;
+        }
+
+        tr:hover {
+            background: #f4f7fb;
+        }
+
+        .exception-item {
+            background: #f1f5f9;
+            padding: 16px;
+            border-radius: 7px;
+            margin: 12px 0;
+        }
+
+        .exception-item h3 {
+            color: #173e68;
+            margin-bottom: 7px;
+        }
+
+        .note {
+            color: #65758a;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            .header, .section {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "analytics/navbar.html" %}
+
+<div class="container">
+
+    <div class="header">
+        <h1>Python Development</h1>
+        <p>
+            Demonstration of JSON handling, exception handling
+            and SQLite database operations using the
+            Diabetes Hospital Analytics dataset.
+        </p>
+    </div>
+
+    <!-- JSON HANDLING -->
+    <div class="section">
+
+        <h2>1. JSON Handling</h2>
+
+        <p class="description">
+            JSON (JavaScript Object Notation) is a lightweight
+            format used to store and exchange structured data.
+            Our application reads hospital statistics from
+            a JSON report generated using the dataset.
+        </p>
+
+        <div class="code-box">
+            import json<br><br>
+            with open("diabetes_summary.json", "r") as file:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;report = json.load(file)
+        </div>
+
+        <div class="status">
+            JSON Status: {{ json_status }}
+        </div>
+
+        {% if json_error %}
+            <div class="error">{{ json_error }}</div>
+        {% endif %}
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>Total Encounters</h3>
+                <p>{{ json_report.total_encounters|default:"N/A" }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Readmitted Within 30 Days</h3>
+                <p>{{ json_report.readmitted_within_30_days|default:"N/A" }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Readmitted After 30 Days</h3>
+                <p>{{ json_report.readmitted_after_30_days|default:"N/A" }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Not Readmitted</h3>
+                <p>{{ json_report.not_readmitted|default:"N/A" }}</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- EXCEPTION HANDLING -->
+    <div class="section">
+
+        <h2>2. Exception Handling</h2>
+
+        <p class="description">
+            Exception handling prevents unexpected program
+            errors from crashing the application. Python uses
+            try, except and finally blocks to handle errors.
+        </p>
+
+        <div class="code-box">
+            try:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;# Execute program statements<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;pass<br><br>
+            except FileNotFoundError:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;print("File not found")<br><br>
+            except Exception as error:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;print(error)<br><br>
+            finally:<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;print("Execution completed")
+        </div>
+
+        {% for example in exception_examples %}
+            <div class="exception-item">
+                <h3>{{ example.name }}</h3>
+                <p>{{ example.description }}</p>
+            </div>
+        {% endfor %}
+
+        <p class="note">
+            These are examples of errors handled by our application.
+            The examples are not intentionally triggered during
+            normal page loading.
+        </p>
+
+    </div>
+
+    <!-- SQLITE DATABASE -->
+    <div class="section">
+
+        <h2>3. SQLite Database Operations</h2>
+
+        <p class="description">
+            SQLite is a lightweight relational database.
+            Our project stores hospital encounter records
+            in a local database and retrieves them using SQL queries.
+        </p>
+
+        <div class="code-box">
+            import sqlite3<br><br>
+            connection = sqlite3.connect("diabetes_hospital.db")<br>
+            cursor = connection.cursor()<br><br>
+            cursor.execute("SELECT COUNT(*) FROM encounters")<br>
+            result = cursor.fetchone()
+        </div>
+
+        <div class="status">
+            Database Status: {{ database_status }}
+        </div>
+
+        {% if database_error %}
+            <div class="error">{{ database_error }}</div>
+        {% endif %}
+
+        <div class="cards">
+            <div class="card">
+                <h3>Total Database Records</h3>
+                <p>{{ database_count }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Sample Records Displayed</h3>
+                <p>{{ sample_records|length }}</p>
+            </div>
+        </div>
+
+        <h3 style="margin: 25px 0 15px; color: #173e68;">
+            Sample Hospital Records
+        </h3>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Encounter ID</th>
+                        <th>Patient ID</th>
+                        <th>Age</th>
+                        <th>Hospital Stay</th>
+                        <th>Medications</th>
+                        <th>Readmission</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for record in sample_records %}
+                    <tr>
+                        <td>{{ record.0 }}</td>
+                        <td>{{ record.1 }}</td>
+                        <td>{{ record.2 }}</td>
+                        <td>{{ record.3 }} days</td>
+                        <td>{{ record.4 }}</td>
+                        <td>{{ record.5 }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">No records available.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p class="note">
+            The page displays only 10 sample records.
+            The complete database contains {{ database_count }} records.
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>

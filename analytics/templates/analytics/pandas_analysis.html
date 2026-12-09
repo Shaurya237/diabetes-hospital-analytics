@@ -1,0 +1,382 @@
+cat > analytics/templates/analytics/pandas_analysis.html <<'EOF'
+{% load dictionary_filters %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pandas Analysis | Diabetes Analytics</title>
+
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #243447;
+        }
+
+        header {
+            background: #102e50;
+            color: white;
+            padding: 35px 7%;
+        }
+
+        header p { color: #d8e5f2; margin-top: 10px; }
+
+        .container {
+            width: 88%;
+            max-width: 1250px;
+            margin: 30px auto;
+        }
+
+        .section {
+            background: white;
+            padding: 24px;
+            margin-bottom: 22px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        h2 { color: #173e65; margin-bottom: 15px; }
+        h3 { color: #28527d; margin: 16px 0 10px; }
+
+        p { line-height: 1.6; color: #526477; }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 15px;
+            margin-top: 18px;
+        }
+
+        .card {
+            background: #eaf2fa;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .card strong {
+            display: block;
+            font-size: 25px;
+            color: #173e65;
+            margin-top: 8px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            min-width: 450px;
+        }
+
+        th, td {
+            padding: 11px;
+            border: 1px solid #dce4ed;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th { background: #173e65; color: white; }
+        tr:nth-child(even) { background: #f3f6fa; }
+
+        pre {
+            background: #172b40;
+            color: #e7f0fa;
+            padding: 18px;
+            border-radius: 8px;
+            overflow-x: auto;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        .note {
+            background: #eaf2fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+        }
+
+        @media(max-width: 650px) {
+            .container { width: 94%; }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "analytics/navbar.html" %}
+
+<header>
+    <h1>Pandas DataFrame Analysis</h1>
+    <p>Unit IV - Fundamentals of Data Science</p>
+    <p>Exploring and analyzing diabetes hospital encounter data using Pandas.</p>
+</header>
+
+<main class="container">
+
+    <section class="section">
+        <h2>1. DataFrame Creation and Overview</h2>
+        <p>
+            The cleaned CSV dataset is loaded into a Pandas DataFrame.
+            A DataFrame is a two-dimensional tabular data structure
+            containing rows and columns.
+        </p>
+
+        <div class="cards">
+            <div class="card">Total Encounters<strong>{{ total_encounters }}</strong></div>
+            <div class="card">Rows<strong>{{ total_rows }}</strong></div>
+            <div class="card">Columns<strong>{{ total_columns }}</strong></div>
+            <div class="card">Shape<strong>{{ dataframe_shape }}</strong></div>
+        </div>
+
+        <h3>First Five Records - head()</h3>
+        <table>
+            <tr>
+                {% for key, value in head_records.0.items %}
+                <th>{{ key }}</th>
+                {% endfor %}
+            </tr>
+            {% for record in head_records %}
+            <tr>
+                {% for key, value in record.items %}
+                <td>{{ value }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>Last Five Records - tail()</h3>
+        <table>
+            <tr>
+                {% for key, value in tail_records.0.items %}
+                <th>{{ key }}</th>
+                {% endfor %}
+            </tr>
+            {% for record in tail_records %}
+            <tr>
+                {% for key, value in record.items %}
+                <td>{{ value }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section class="section">
+        <h2>2. DataFrame Inspection</h2>
+
+        <h3>Column Names</h3>
+        <p>{{ column_names|join:", " }}</p>
+
+        <h3>Data Types - dtypes</h3>
+        <table>
+            <tr><th>Column</th><th>Data Type</th></tr>
+            {% for item in data_types %}
+            <tr>
+                <td>{{ item.column }}</td>
+                <td>{{ item.dtype }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <h3>DataFrame Information - info()</h3>
+        <pre>{{ dataframe_info }}</pre>
+
+        <h3>Statistical Description - describe()</h3>
+        <table>
+            {% if describe_records %}
+            <tr>
+                {% for key, value in describe_records.0.items %}
+                <th>{{ key }}</th>
+                {% endfor %}
+            </tr>
+            {% endif %}
+            {% for record in describe_records %}
+            <tr>
+                {% for key, value in record.items %}
+                <td>{{ value }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section class="section">
+        <h2>3. DataFrame Selection and Indexing</h2>
+        <p>
+            Pandas provides loc for label-based selection and iloc
+            for position-based selection.
+        </p>
+
+        <h3>Selected Record - loc</h3>
+        <table>
+            <tr><th>Column</th><th>Value</th></tr>
+            {% for key, value in selected_record.items %}
+            <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+            {% endfor %}
+        </table>
+
+        <h3>First Record - iloc</h3>
+        <table>
+            <tr><th>Column</th><th>Value</th></tr>
+            {% for key, value in first_record.items %}
+            <tr><td>{{ key }}</td><td>{{ value }}</td></tr>
+            {% endfor %}
+        </table>
+
+        <h3>Unique Age Groups</h3>
+        <p>{{ selected_age_groups|join:", " }}</p>
+    </section>
+
+    <section class="section">
+        <h2>4. Filtering and Logical Operations</h2>
+
+        <div class="cards">
+            <div class="card">Hospital Stay ≥ 7 Days<strong>{{ long_stay_count }}</strong></div>
+            <div class="card">Early Readmissions<strong>{{ early_readmission_count }}</strong></div>
+            <div class="card">Long Stay and ≥ 10 Medicines<strong>{{ long_stay_many_medicines_count }}</strong></div>
+            <div class="card">Not Early Readmitted<strong>{{ not_early_readmitted_count }}</strong></div>
+        </div>
+
+        <div class="note">
+            These results demonstrate conditional filtering using
+            comparison operators and logical AND operations.
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>5. Arithmetic Operations and New Columns</h2>
+        <p>
+            A new column, medications_per_day, is calculated by dividing
+            the number of medications by the hospital stay duration.
+        </p>
+
+        <div class="cards">
+            <div class="card">
+                Average Medications Per Day
+                <strong>{{ average_medications_per_day }}</strong>
+            </div>
+        </div>
+    </section>
+
+    <section class="section">
+        <h2>6. Grouping and Aggregation - groupby()</h2>
+        <p>
+            The data is grouped by readmission status to calculate
+            the total encounters, average hospital stay and average
+            medication count.
+        </p>
+
+        <table>
+            <tr>
+                <th>Readmission Status</th>
+                <th>Total Encounters</th>
+                <th>Average Stay</th>
+                <th>Average Medications</th>
+            </tr>
+            {% for record in readmission_group_records %}
+            <tr>
+                <td>{{ record.readmitted }}</td>
+                <td>{{ record.total_encounters }}</td>
+                <td>{{ record.average_stay }}</td>
+                <td>{{ record.average_medications }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section class="section">
+        <h2>7. Pivot Table - pivot_table()</h2>
+        <p>
+            This table displays encounter counts for each age group
+            across different readmission categories.
+        </p>
+
+        <table>
+            <tr>
+                {% for column in pivot_columns %}
+                <th>{{ column }}</th>
+                {% endfor %}
+            </tr>
+            {% for record in pivot_records %}
+            <tr>
+                {% for column in pivot_columns %}
+                <td>{{ record|get_item:column }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section class="section">
+        <h2>8. Cross Tabulation - crosstab()</h2>
+        <p>
+            Cross-tabulation summarizes the frequency relationship
+            between age groups and readmission categories.
+        </p>
+
+        <table>
+            <tr>
+                {% for column in cross_tab_columns %}
+                <th>{{ column }}</th>
+                {% endfor %}
+            </tr>
+            {% for record in cross_tab_records %}
+            <tr>
+                {% for column in cross_tab_columns %}
+                <td>{{ record|get_item:column }}</td>
+                {% endfor %}
+            </tr>
+            {% endfor %}
+        </table>
+    </section>
+
+    <section class="section">
+        <h2>9. Missing Data Handling</h2>
+
+        <div class="cards">
+            <div class="card">Missing Values in Cleaned Dataset<strong>{{ total_missing_values }}</strong></div>
+            <div class="card">fillna() Before<strong>{{ fillna_before }}</strong></div>
+            <div class="card">fillna() After<strong>{{ fillna_after }}</strong></div>
+            <div class="card">Rows After dropna() Demo<strong>{{ dropna_remaining }}</strong></div>
+        </div>
+
+        <h3>Columns with Missing Values</h3>
+
+        {% if missing_records %}
+        <table>
+            <tr><th>Column</th><th>Missing Values</th></tr>
+            {% for item in missing_records %}
+            <tr>
+                <td>{{ item.column }}</td>
+                <td>{{ item.missing_count }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p>No missing values were found in the cleaned dataset.</p>
+        {% endif %}
+
+        <div class="note">
+            fillna() and dropna() are demonstrated on a small example
+            DataFrame. The original hospital dataset is not modified.
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    Diabetes Hospital Analytics System | Unit IV - Pandas
+</footer>
+
+</body>
+</html>
+EOF

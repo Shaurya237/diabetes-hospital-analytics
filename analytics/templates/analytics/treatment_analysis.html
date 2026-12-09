@@ -1,0 +1,303 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Treatment Analysis | Diabetes Hospital Analytics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        header {
+            background: linear-gradient(135deg, #102e50, #1e527e);
+            color: white;
+            padding: 35px 7%;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        header p {
+            color: #d8e5f5;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .section-title {
+            margin: 30px 0 18px;
+            color: #173b67;
+            font-size: 23px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+            border-left: 5px solid #2878bd;
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .number {
+            font-size: 27px;
+            font-weight: bold;
+            color: #173b67;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-card p {
+            margin-top: 9px;
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .chart-card, .explanation {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-card h3, .explanation h3 {
+            color: #173b67;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            max-width: 850px;
+            display: block;
+            margin: auto;
+        }
+
+        .explanation {
+            line-height: 1.8;
+            margin-top: 30px;
+        }
+
+        .explanation p {
+            margin-bottom: 12px;
+            color: #596b7e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 92%;
+            }
+
+            header {
+                padding: 28px 5%;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+
+            .number {
+                font-size: 23px;
+            }
+
+            .chart-card, .explanation {
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Common Navigation Bar -->
+    {% include 'analytics/navbar.html' %}
+
+    <!-- Page Header -->
+    <header>
+        <h1>Treatment Analysis</h1>
+        <p>
+            Exploring diabetes treatment patterns, insulin usage
+            and medication changes across hospital encounters.
+        </p>
+    </header>
+
+    <main class="container">
+
+        <!-- Treatment Overview -->
+        <h2 class="section-title">Treatment Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Hospital Encounters</h3>
+                <div class="number">{{ total_encounters }}</div>
+                <p>Records analyzed</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Insulin Encounters</h3>
+                <div class="number">{{ insulin_encounters }}</div>
+                <p>Encounters with insulin treatment recorded</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Insulin Usage</h3>
+                <div class="number">{{ insulin_percentage }}%</div>
+                <p>Percentage of all encounters</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Medications</h3>
+                <div class="number">{{ average_medications }}</div>
+                <p>Medications per encounter</p>
+            </div>
+
+        </div>
+
+        <!-- Insulin Treatment Analysis -->
+        <h2 class="section-title">Insulin Treatment Patterns</h2>
+
+        <div class="chart-card">
+            <h3>Insulin Treatment Distribution</h3>
+
+            <img
+                src="data:image/png;base64,{{ insulin_chart }}"
+                alt="Insulin treatment distribution chart"
+            >
+        </div>
+
+        <div class="chart-card">
+            <h3>Early Readmission Rate by Insulin Treatment</h3>
+
+            <img
+                src="data:image/png;base64,{{ insulin_readmission_chart }}"
+                alt="Early readmission rate by insulin treatment chart"
+            >
+        </div>
+
+        <!-- Medication Analysis -->
+        <h2 class="section-title">Diabetes Medication Analysis</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Medication Changes Recorded</h3>
+                <div class="number">{{ medication_change_yes }}</div>
+                <p>Encounters with a medication change</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>No Medication Change</h3>
+                <div class="number">{{ medication_change_no }}</div>
+                <p>Encounters without a recorded change</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Median Number of Medications</h3>
+                <div class="number">{{ medication_median }}</div>
+                <p>Medications per encounter</p>
+            </div>
+
+        </div>
+
+        <div class="chart-card">
+            <h3>Most Frequently Used Diabetes Medications</h3>
+
+            <img
+                src="data:image/png;base64,{{ medication_chart }}"
+                alt="Most frequently used diabetes medications chart"
+            >
+        </div>
+
+        <div class="chart-card">
+            <h3>Diabetes Medication Change Distribution</h3>
+
+            <img
+                src="data:image/png;base64,{{ change_chart }}"
+                alt="Diabetes medication change distribution chart"
+            >
+        </div>
+
+        <!-- Analysis Explanation -->
+        <div class="explanation">
+
+            <h3>About This Analysis</h3>
+
+            <p>
+                This page examines diabetes treatment patterns using
+                the Diabetes 130-US Hospitals dataset.
+            </p>
+
+            <p>
+                Pandas is used to group encounters by insulin treatment,
+                calculate readmission rates, and count medication usage.
+                NumPy is used for numerical calculations such as mean,
+                median, and counting treatment records.
+            </p>
+
+            <p>
+                Matplotlib creates charts showing insulin distribution,
+                readmission rates across insulin groups, and diabetes
+                medication usage.
+            </p>
+
+            <p>
+                In this dataset, insulin values include No, Steady, Up,
+                and Down. The medication change field records whether
+                diabetes medication was changed during the encounter.
+            </p>
+
+            <p>
+                These results show associations in recorded hospital
+                encounters. They do not establish that a particular
+                treatment caused a readmission outcome.
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        Diabetes Hospital Analytics System | FDS Case Study
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,309 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Readmission Analysis | Diabetes Hospital Analytics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f7fb;
+            color: #263445;
+        }
+
+        header {
+            background: linear-gradient(135deg, #102e50, #1e527e);
+            color: white;
+            padding: 35px 7%;
+        }
+
+        header h1 {
+            margin-bottom: 10px;
+            font-size: 30px;
+        }
+
+        header p {
+            color: #d8e5f5;
+            line-height: 1.6;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .section-title {
+            margin: 30px 0 18px;
+            color: #173b67;
+            font-size: 23px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+            border-left: 5px solid #2878bd;
+        }
+
+        .stat-card h3 {
+            font-size: 15px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .stat-card .number {
+            font-size: 27px;
+            font-weight: bold;
+            color: #173b67;
+            overflow-wrap: anywhere;
+        }
+
+        .stat-card p {
+            margin-top: 9px;
+            color: #718096;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 25px;
+            margin-top: 20px;
+            border-radius: 12px;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .chart-card h3 {
+            color: #173b67;
+            margin-bottom: 18px;
+            font-size: 18px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            max-width: 850px;
+            display: block;
+            margin: auto;
+        }
+
+        .explanation {
+            background: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 12px;
+            line-height: 1.8;
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+        }
+
+        .explanation h3 {
+            color: #173b67;
+            margin-bottom: 12px;
+        }
+
+        .explanation p {
+            margin-bottom: 12px;
+            color: #596b7e;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #718096;
+            margin-top: 35px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 92%;
+            }
+
+            header {
+                padding: 28px 5%;
+            }
+
+            header h1 {
+                font-size: 25px;
+            }
+
+            .stat-card .number {
+                font-size: 23px;
+            }
+
+            .chart-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Common Navigation Bar -->
+    {% include 'analytics/navbar.html' %}
+
+    <!-- Page Header -->
+    <header>
+        <h1>Readmission Analysis</h1>
+        <p>
+            Understanding patient readmission patterns through
+            hospital encounter data and statistical analysis.
+        </p>
+    </header>
+
+    <main class="container">
+
+        <!-- Readmission Overview -->
+        <h2 class="section-title">Readmission Overview</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Total Hospital Encounters</h3>
+                <div class="number">{{ total_encounters }}</div>
+                <p>Records analyzed</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Readmitted Within 30 Days</h3>
+                <div class="number">{{ readmitted_within_30 }}</div>
+                <p>{{ early_readmission_rate }}% of all encounters</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Readmitted After 30 Days</h3>
+                <div class="number">{{ readmitted_after_30 }}</div>
+                <p>Readmission after 30 days</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Not Readmitted</h3>
+                <div class="number">{{ not_readmitted }}</div>
+                <p>Patients with no recorded readmission</p>
+            </div>
+
+        </div>
+
+        <!-- Readmission Percentages -->
+        <h2 class="section-title">Readmission Percentages</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Early Readmission Rate</h3>
+                <div class="number">{{ early_readmission_rate }}%</div>
+                <p>Readmitted within 30 days</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Overall Recorded Readmission Rate</h3>
+                <div class="number">{{ any_readmission_rate }}%</div>
+                <p>Readmitted within or after 30 days</p>
+            </div>
+
+        </div>
+
+        <!-- Data Visualizations -->
+        <h2 class="section-title">Hospital Data Visualizations</h2>
+
+        <div class="chart-card">
+            <h3>Readmission Distribution</h3>
+
+            <img
+                src="data:image/png;base64,{{ distribution_chart }}"
+                alt="Bar chart showing hospital readmission distribution"
+            >
+        </div>
+
+        <div class="chart-card">
+            <h3>Early Readmission Rate by Age Group</h3>
+
+            <img
+                src="data:image/png;base64,{{ age_chart }}"
+                alt="Bar chart showing early readmission rate by age group"
+            >
+        </div>
+
+        <!-- NumPy Statistical Analysis -->
+        <h2 class="section-title">NumPy Statistical Analysis</h2>
+
+        <div class="stats-grid">
+
+            <div class="stat-card">
+                <h3>Average Hospital Stay</h3>
+                <div class="number">{{ average_stay }}</div>
+                <p>Days per encounter</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Median Hospital Stay</h3>
+                <div class="number">{{ median_stay }}</div>
+                <p>Days per encounter</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Standard Deviation of Stay</h3>
+                <div class="number">{{ stay_std }}</div>
+                <p>Days</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>Average Number of Medications</h3>
+                <div class="number">{{ average_medications }}</div>
+                <p>Medications per encounter</p>
+            </div>
+
+        </div>
+
+        <!-- Analysis Explanation -->
+        <div class="explanation">
+
+            <h3>About This Analysis</h3>
+
+            <p>
+                This page analyzes hospital readmission patterns using
+                the Diabetes 130-US Hospitals dataset.
+            </p>
+
+            <p>
+                Pandas is used to group and count readmission records
+                and calculate age-wise readmission rates. NumPy is used
+                to calculate numerical statistics such as mean, median
+                and standard deviation. Matplotlib is used to create
+                the visualizations.
+            </p>
+
+            <p>
+                The early readmission rate represents the percentage
+                of all hospital encounters marked as readmitted within
+                30 days. It is an encounter-level measure, not a
+                unique-patient rate.
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        Diabetes Hospital Analytics System | FDS Case Study
+    </footer>
+
+</body>
+</html>

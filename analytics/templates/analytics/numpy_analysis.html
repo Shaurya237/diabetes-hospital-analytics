@@ -1,0 +1,364 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NumPy Analysis | Diabetes Analytics</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f3f6fa;
+            color: #243247;
+        }
+
+        .container {
+            width: 86%;
+            max-width: 1250px;
+            margin: 35px auto;
+        }
+
+        .page-header {
+            background: #173e68;
+            color: white;
+            padding: 35px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+        }
+
+        .page-header h1 {
+            margin-bottom: 12px;
+        }
+
+        .page-header p {
+            color: #dce9f7;
+            line-height: 1.6;
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+        }
+
+        .section h2 {
+            color: #173e68;
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            color: #66758a;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 15px;
+        }
+
+        .card {
+            background: #eef4fb;
+            padding: 20px;
+            border-radius: 9px;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #5c6f84;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            font-size: 23px;
+            font-weight: bold;
+            color: #173e68;
+            overflow-wrap: anywhere;
+        }
+
+        .result-box {
+            background: #f1f5f9;
+            border-left: 4px solid #2874b8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 12px 0;
+            line-height: 1.7;
+            overflow-wrap: anywhere;
+        }
+
+        .code-box {
+            background: #172638;
+            color: #dce8f5;
+            padding: 16px;
+            border-radius: 7px;
+            margin: 12px 0;
+            overflow-x: auto;
+            line-height: 1.7;
+            font-family: monospace;
+        }
+
+        .note {
+            color: #65758a;
+            line-height: 1.6;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                width: 94%;
+            }
+
+            .page-header,
+            .section {
+                padding: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "analytics/navbar.html" %}
+
+<div class="container">
+
+    <div class="page-header">
+        <h1>NumPy Data Analysis</h1>
+        <p>
+            Application of NumPy arrays, array attributes, indexing,
+            mathematical operations and statistical functions
+            using real hospital encounter data.
+        </p>
+        <p>Total hospital encounters analyzed: {{ total_encounters }}</p>
+    </div>
+
+    <!-- 1. ARRAY CREATION -->
+    <div class="section">
+        <h2>1. NumPy Array Creation</h2>
+
+        <p class="section-description">
+            NumPy arrays are used to store and process numerical
+            hospital data efficiently.
+        </p>
+
+        <div class="code-box">
+            hospital_stays = np.array(df["time_in_hospital"])<br>
+            medication_counts = np.array(df["num_medications"])
+        </div>
+
+        <div class="result-box">
+            <strong>First five hospital stays:</strong>
+            {{ first_five_elements }}
+        </div>
+
+        <div class="result-box">
+            <strong>First five medication counts:</strong>
+            {{ first_five_medications }}
+        </div>
+    </div>
+
+    <!-- 2. ARRAY ATTRIBUTES -->
+    <div class="section">
+        <h2>2. NumPy Array Attributes</h2>
+
+        <p class="section-description">
+            Array attributes provide information about the structure
+            and data type of a NumPy array.
+        </p>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Dimensions (ndim)</h3>
+                <p>{{ array_dimensions }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Shape</h3>
+                <p>{{ array_shape }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Size</h3>
+                <p>{{ array_size }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Data Type (dtype)</h3>
+                <p>{{ array_dtype }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ARRAY INDEXING AND OPERATIONS -->
+    <div class="section">
+        <h2>3. Array Indexing, Slicing and Operations</h2>
+
+        <p class="section-description">
+            Indexing accesses individual elements, slicing extracts
+            a section of an array, and arithmetic operations
+            perform calculations on array elements.
+        </p>
+
+        <div class="code-box">
+            hospital_stays[0]<br>
+            hospital_stays[:5]<br>
+            hospital_stays[-5:]<br>
+            hospital_stays[:5] + 1<br>
+            hospital_stays[:5] - 1<br>
+            hospital_stays[:5] * 2
+        </div>
+
+        <div class="result-box">
+            <strong>First element:</strong> {{ first_element }}
+        </div>
+
+        <div class="result-box">
+            <strong>First five elements:</strong>
+            {{ first_five_elements }}
+        </div>
+
+        <div class="result-box">
+            <strong>Last five elements:</strong>
+            {{ last_five_elements }}
+        </div>
+
+        <div class="result-box">
+            <strong>After adding 1:</strong>
+            {{ increased_stays }}
+        </div>
+
+        <div class="result-box">
+            <strong>After subtracting 1:</strong>
+            {{ decreased_stays }}
+        </div>
+
+        <div class="result-box">
+            <strong>After multiplying by 2:</strong>
+            {{ doubled_stays }}
+        </div>
+
+        <div class="result-box">
+            <strong>Total hospital stay days:</strong>
+            {{ total_stays }}
+        </div>
+
+        <div class="result-box">
+            <strong>Encounters with stays above 10 days:</strong>
+            {{ stays_above_10_count }}
+        </div>
+    </div>
+
+    <!-- 4. STATISTICAL OPERATIONS -->
+    <div class="section">
+        <h2>4. NumPy Statistical Operations</h2>
+
+        <p class="section-description">
+            Statistical functions help summarize hospital stay
+            durations and medication usage.
+        </p>
+
+        <div class="code-box">
+            np.mean(hospital_stays)<br>
+            np.median(hospital_stays)<br>
+            np.std(hospital_stays)<br>
+            np.min(hospital_stays)<br>
+            np.max(hospital_stays)
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Average Stay</h3>
+                <p>{{ average_stay }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Median Stay</h3>
+                <p>{{ median_stay }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Standard Deviation</h3>
+                <p>{{ standard_deviation }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Minimum Stay</h3>
+                <p>{{ minimum_stay }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Maximum Stay</h3>
+                <p>{{ maximum_stay }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Average Medications</h3>
+                <p>{{ average_medications }}</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 5. PRACTICAL APPLICATION -->
+    <div class="section">
+        <h2>5. Practical Hospital Data Application</h2>
+
+        <p class="section-description">
+            NumPy is used to classify hospital stays and count
+            readmission outcomes using array conditions.
+        </p>
+
+        <div class="code-box">
+            np.count_nonzero(hospital_stays &lt;= 3)<br>
+            np.count_nonzero((hospital_stays &gt;= 4) &amp; (hospital_stays &lt;= 7))<br>
+            np.count_nonzero(hospital_stays &gt; 7)<br>
+            np.count_nonzero(readmission_array == "&lt;30")
+        </div>
+
+        <div class="cards">
+            <div class="card">
+                <h3>Short Stays (1–3 days)</h3>
+                <p>{{ short_stays }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Medium Stays (4–7 days)</h3>
+                <p>{{ medium_stays }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Long Stays (Above 7 days)</h3>
+                <p>{{ long_stays }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Early Readmissions</h3>
+                <p>{{ early_readmissions }}</p>
+            </div>
+
+            <div class="card">
+                <h3>Not Readmitted</h3>
+                <p>{{ not_readmitted }}</p>
+            </div>
+        </div>
+
+        <p class="note">
+            Note: These values describe the hospital dataset.
+            They show patterns and counts, not proof that a particular
+            treatment or hospital stay caused readmission.
+        </p>
+    </div>
+
+</div>
+
+</body>
+</html>
